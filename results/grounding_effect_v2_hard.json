@@ -1,0 +1,71 @@
+{
+  "data": "data/hard",
+  "prompt_version": "v2",
+  "models": {
+    "qwen2.5:14b (local)": {
+      "documents": 30,
+      "without_check": {
+        "amount_and_currency": {
+          "correct": 4,
+          "handover": 6,
+          "wrong_without_handover": 1
+        },
+        "all_four_fields": {
+          "correct": 3,
+          "handover": 6,
+          "wrong_without_handover": 2
+        }
+      },
+      "with_check": {
+        "amount_and_currency": {
+          "correct": 4,
+          "handover": 6,
+          "wrong_without_handover": 1
+        },
+        "all_four_fields": {
+          "correct": 3,
+          "handover": 6,
+          "wrong_without_handover": 2
+        }
+      },
+      "changed_by_the_check": []
+    },
+    "gemini-3.5-flash-lite (cloud)": {
+      "documents": 30,
+      "without_check": {
+        "amount_and_currency": {
+          "correct": 6,
+          "handover": 2,
+          "wrong_without_handover": 3
+        },
+        "all_four_fields": {
+          "correct": 6,
+          "handover": 2,
+          "wrong_without_handover": 3
+        }
+      },
+      "with_check": {
+        "amount_and_currency": {
+          "correct": 6,
+          "handover": 3,
+          "wrong_without_handover": 2
+        },
+        "all_four_fields": {
+          "correct": 6,
+          "handover": 3,
+          "wrong_without_handover": 2
+        }
+      },
+      "changed_by_the_check": [
+        {
+          "id": "h04",
+          "gold_amount": null,
+          "model_amount": "515.00",
+          "kept_amount": null,
+          "model_currency": "CHF",
+          "kept_currency": "CHF"
+        }
+      ]
+    }
+  }
+}
