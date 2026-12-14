@@ -13,6 +13,9 @@ from .prompt import SYSTEM_PROMPT, user_message
 from .schema import Document
 
 SEED = 42
+# Two invoices where the local model returned a wrong amount that passed without a handover.
+# Kept apart from the 40 documents: they were picked because they failed, not drawn by chance.
+KNOWN_FAILURES = ("g081", "g092")
 PER_OTHER_TYPE = 10
 # Ten invoices. Few of them are plain, because plain ones are not where a worse prompt fails.
 INVOICE_MIX = {"simple": 3, "breakdown": 3, "down": 2, "words": 1, "none": 1}
@@ -44,6 +47,10 @@ def select(docs: list[Document]) -> list[Document]:
         pool = [d for d in docs if d.gold.doc_type.value == doc_type]
         chosen += rng.sample(pool, PER_OTHER_TYPE)
     return sorted(chosen, key=lambda d: d.gold.id)
+
+
+def known_failures(docs: list[Document]) -> list[Document]:
+    return [d for d in docs if d.gold.id in KNOWN_FAILURES]
 
 
 def stale_parts(header: dict[str, Any]) -> list[str]:

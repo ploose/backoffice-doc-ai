@@ -28,13 +28,10 @@ class RunResult:
     stopped: str | None  # None, "RateLimited" or "QuotaExhausted"
 
 
-def make_header(
-    provider: Provider, config: dict[str, Any], cost: dict[str, Any],
-    system_prompt: str = SYSTEM_PROMPT,
-) -> dict[str, Any]:  # fmt: skip
+def make_header(provider: Provider, config: dict[str, Any], cost: dict[str, Any]) -> dict[str, Any]:
     return {
         "type": "header", "model": provider.name, "run_date": date.today().isoformat(),
-        "prompt_version": PROMPT_VERSION, "system_prompt": system_prompt,
+        "prompt_version": PROMPT_VERSION, "system_prompt": SYSTEM_PROMPT,
         "user_template": user_message("<document text>"), "schema": response_schema(),
         "config": config, "cost": cost,
     }  # fmt: skip
@@ -52,7 +49,6 @@ def run(
     header: dict[str, Any],
     min_interval: float = 0.0,
     sleep: Callable[[float], None] = time.sleep,
-    system_prompt: str = SYSTEM_PROMPT,
 ) -> RunResult:
     """Append one line per answered document. Rerunning continues where a run stopped."""
     done: dict[str, dict[str, Any]] = {}
@@ -76,7 +72,7 @@ def run(
             if count and min_interval:
                 sleep(min_interval)
             try:
-                c = provider.complete(system_prompt, user_message(doc.text), schema)
+                c = provider.complete(SYSTEM_PROMPT, user_message(doc.text), schema)
             except (RateLimited, QuotaExhausted) as exc:
                 return RunResult(count, skipped, type(exc).__name__)
             _, error = parse_response(c.text)
