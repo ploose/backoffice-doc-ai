@@ -1,0 +1,53 @@
+{
+  "generated_documents": 120,
+  "documents_changed_by_pseudonymisation": 91,
+  "replacements_in_generated_data": {
+    "email": 108,
+    "phone": 52,
+    "name": 108,
+    "address": 8,
+    "iban": 8
+  },
+  "rules_prediction_unchanged": "120 of 120",
+  "injected_snippets": 38,
+  "removed_by_kind": {
+    "email": {
+      "removed": 2,
+      "total": 3
+    },
+    "phone": {
+      "removed": 7,
+      "total": 8
+    },
+    "ahv": {
+      "removed": 3,
+      "total": 3
+    },
+    "iban": {
+      "removed": 3,
+      "total": 4
+    },
+    "birth_date": {
+      "removed": 4,
+      "total": 6
+    },
+    "address": {
+      "removed": 3,
+      "total": 5
+    },
+    "name": {
+      "removed": 8,
+      "total": 9
+    }
+  },
+  "not_removed": [
+    "Mail: anna dot muster at example dot ch",
+    "Erreichbar unter null sieben neun eins zwei drei vier",
+    "iban ch93 0076 2011 6238 5295 7",
+    "Patientin (*03.03.1985)",
+    "Jahrgang 1985, Mutter von zwei Kindern",
+    "Rue du Lac 3, 1003 Lausanne",
+    "Ich wohne an der Seestrasse 9 in Rorschach",
+    "Mein Name ist Anna Muster."
+  ]
+}
