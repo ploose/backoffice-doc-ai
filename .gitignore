@@ -1,0 +1,11 @@
+# local tooling and notes, not part of the project
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# local helper scripts (venv and cache locations)
+.local/
