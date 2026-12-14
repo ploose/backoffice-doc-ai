@@ -167,6 +167,9 @@ returned as the amount of an invoice with no total. The number is in the text, s
 | Settings | temperature 0, seed 42, thinking level `low` | temperature 0, seed 42 |
 | Limits | 15 RPM, 250K TPM, 500 RPD, read from the AI Studio dashboard on 2026-12-14 (the public docs do not list them). The run waited 6 s between requests. | none |
 
+The cloud column is Gemini, and it is the only cloud model in this project: one free model,
+no paid one.
+
 Rate limit responses are retried with waits of 20 to 300 s. A used-up daily quota stops the run at
 once, and every answer saved so far is kept.
 
