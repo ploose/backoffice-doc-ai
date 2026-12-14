@@ -57,3 +57,15 @@ besides the one that is labelled.
 
 The generator uses a handful of templates. A rule set that is tuned on it will look better than it
 is. This is why the hand-written cases in `data/hard/` exist and are kept apart.
+
+## Evaluation protocol
+
+The 30 cases in `data/hard/` were held out while the baselines were built. They were first run on
+2026-12-14, after the generated-data results and a written expectation (`results/expectation_hard_set.md`)
+were committed. The result is in `results/baseline_hard.json`.
+
+From that run on, the cases are known: the errors of the baselines were read case by case.
+Everything built afterwards (prompts, rules, models) is developed only against the schema and the
+generated data, not against these errors. Any later change to a rule or label that was triggered
+by a hard case is listed here with the before and after figures, because from then on the hard
+set is no longer a clean test for that change.
