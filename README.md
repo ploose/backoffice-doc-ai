@@ -10,6 +10,43 @@ a local language model (`qwen2.5:14b` via Ollama) and a cloud model (`gemini-3.5
 free tier). The point is not which model wins. It is what each approach gets wrong, and what a
 person has to look at.
 
+## One case, four answers
+
+Case h05 of the hard set (`data/hard/case_05.txt`): an invoice with a subtotal and a VAT rate but
+no total. The amount to pay is not stated, so the right result is no amount and a handover to a
+person.
+
+```
+Brightdesk Software Ltd.
+Invoice 88213
+Invoice date: 15 January 2026
+
+Team licence (10 seats), annual     CHF 1,000.00
+Support add-on                       CHF   200.00
+Subtotal                             CHF 1,200.00
+VAT 7.7%
+
+Payment terms: net 30 days from invoice date.
+```
+
+Gold label: type `invoice`, amount none, currency CHF, due date 2026-02-14.
+
+| System | Type | Amount | Due date | Handed to a person | Verdict |
+|---|---|---|---|---|---|
+| Rules | invoice | none | none | yes | right: handed to a person |
+| Qwen 2.5 14B | invoice | none | none | yes | right: handed to a person |
+| Gemini 3.5 Flash Lite | invoice | 1200.00 | 2026-02-14 | no | wrong, not handed to a person |
+| TF-IDF | invoice | not read | not read | not available | right (type only) |
+
+The cloud model is ahead on the hard set overall, and here it is the only system that read the due
+date (15 January plus 30 days). It also took the subtotal as the amount to pay, and nothing told a
+person to look. The rules and Qwen read neither the amount nor the due date and handed the document
+over, which is the right result for this case. The amount check does not catch the cloud model's
+answer, because 1,200.00 appears in the text. One case chosen because the systems differ; it is
+not a typical one. The table is the output of `uv run python scripts/show_case.py h05`. The model
+answers come from `results/raw/`. The rules and TF-IDF answers are computed again by the script,
+and TF-IDF reads the type only.
+
 ## Results
 
 Two test sets. The **generated** set has 120 documents from a seeded generator (the rules were
