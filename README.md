@@ -1,5 +1,7 @@
 # backoffice-doc-ai
 
+[![CI](https://github.com/ploose/backoffice-doc-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/ploose/backoffice-doc-ai/actions/workflows/ci.yml)
+
 A small, fully reproducible study of one back-office task: sorting incoming documents into
 invoice, partner offer, support request and other, reading the fields that matter, and handing
 the document to a person whenever the system is not sure. Every document in this repository is
