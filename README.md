@@ -78,6 +78,11 @@ fields that do not belong to the type instead of rejecting the answer.
 | Invoices passed on with a wrong value or type | 0 | – | 2 (2 with the check) | 3, **2 with the check** |
 | Documents handed to a person, of 30 | 20 | – | 11 | 5 (6 with the check) |
 
+![Results on the 30 hard cases: document type, topic, urgency, and invoices passed on without a person and fully correct, for the rules, TF-IDF, Qwen and Gemini](docs/hard_results.png)
+
+The chart shows the hard-case counts from the table above. It is drawn by `scripts/make_chart.py`
+from the files in `results/`. TF-IDF reads the type only.
+
 Six of the hard cases have disputed labels. The counts without them are in
 [Disputed labels](#disputed-labels). The two known gaps of the prompt are in
 [Known limits of prompt v2](#known-limits-of-prompt-v2).
