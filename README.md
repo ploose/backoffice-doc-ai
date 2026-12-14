@@ -69,3 +69,47 @@ Everything built afterwards (prompts, rules, models) is developed only against t
 generated data, not against these errors. Any later change to a rule or label that was triggered
 by a hard case is listed here with the before and after figures, because from then on the hard
 set is no longer a clean test for that change.
+
+## Baseline results
+
+Rules: keyword lists and regular expressions, written by hand. They were written knowing the
+generator templates, which is why they are perfect on the generated data. The hard cases show what
+that is worth. TF-IDF with logistic regression predicts the document type only and was trained on the
+generated data (for the generated column: 5-fold cross-validation).
+
+| | Generated, n=120 | Hard, n=30 |
+|---|---|---|
+| Rules, document type correct | 120 of 120 | 21 of 30 |
+| Rules, invoice issuer / currency / due date correct | 40 / 40 / 40 of 40 | 9 / 10 / 8 of 11 |
+| Rules, invoice amount, real amounts read correctly | 34 of 38 | **5 of 7** |
+| Rules, invoice amount, gold null and null predicted | 2 | 4 |
+| Rules, wrong amount value without handover | 0 | 0 |
+| Rules, invoices processed without a human | 29 of 40 (all fully correct) | 2 of 11 (both correct) |
+| Rules, topic correct (requests only) | 65 of 65 | 5 of 15 |
+| Rules, urgency correct (requests only) | 65 of 65 | 6 of 15 |
+| Rules, documents handed to a human | 11 of 120 | 20 of 30 |
+| TF-IDF, document type correct | per class F1 0.93 / 0.73 / 0.78 / 0.50 | 19 of 30 |
+
+The four class F1 values for TF-IDF on the generated data are invoice, offer_partner, support, other.
+On the hard cases it finds invoices (recall 11 of 11, precision 0.55) and support (F1 0.89), and gets
+none of the 6 offer_partner and none of the 4 other cases.
+
+The invoice amount is reported as "5 of 7 real amounts" because the plain count (9 of 11) also
+counts four invoices where the label is null and the rules output null. The two wrong amounts on
+the hard cases are both missing values, not wrong numbers.
+
+Urgency on the hard cases was 5 of 15 before the h14 relabel and is 6 of 15 after it
+(`results/baseline_hard_before_h14.json` and `results/baseline_hard.json`). The rules did not
+change, the label did. Nothing else moved.
+
+### Disputed labels
+
+Four hard cases are labelled in a way a reasonable person could disagree with. They are kept as
+they are and counted as errors where the rules differ.
+
+- h12: a truncated partnership proposal labelled `low`, although nothing in the visible text says so.
+- h15: a forwarded invitation to exhibit at a trade fair, with a fee and a deadline, is
+  `offer_partner`. In the generator, event invitations are `other`. The two sources disagree.
+- h27: "please call me back" with no content is `support`. Nothing in the text points to support.
+- h28: an address change that says "for information only" and also "please use it from now on" is
+  `support`. The generator would call this `other`.
