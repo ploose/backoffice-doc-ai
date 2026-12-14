@@ -47,6 +47,18 @@ def evaluate(docs: list[Document], preds: list[Prediction]) -> dict[str, Any]:
         ok = sum(same(f, g, p) for g, p in invoices)
         fields[f] = {"correct": ok, "n": len(invoices)}
     result["invoice_fields"] = fields
+    # "amount correct" above also counts gold null and prediction null. Split it:
+    with_amount = [(g, p) for g, p in invoices if g.amount is not None]
+    result["amount_split"] = {
+        "gold_has_amount": len(with_amount),
+        "read_correctly": sum(same("amount", g, p) for g, p in with_amount),
+        "gold_null_and_null_predicted": sum(
+            g.amount is None and p.amount is None for g, p in invoices
+        ),
+        "gold_null_but_value_predicted": sum(
+            g.amount is None and p.amount is not None for g, p in invoices
+        ),
+    }
 
     requests = [(g, p) for g, p in pairs if g.topic is not None]
     for f in ("topic", "urgency"):
