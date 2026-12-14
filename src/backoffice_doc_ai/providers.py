@@ -4,12 +4,33 @@ from __future__ import annotations
 
 import os
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import httpx2
 
 SEED = 42
+
+# Read from Google's official Gemini API docs on 2026-12-14 (aistudio.google.com/docs: models,
+# pricing, rate-limits, structured-output, thinking, billing). A snapshot, not a promise.
+GEMINI_CONFIG: dict[str, Any] = {
+    "model": "gemini-3.8-flash",
+    "checked_on": "2026-12-14",
+    "model_status": "Stable. The models page also calls it 'previous-generation', its own page "
+    "calls it 'our most intelligent Flash model'; the pages disagree.",
+    "price": "Free of charge for input and output on the free tier (pricing page).",
+    "free_tier_limits": {
+        "rpm": None, "tpm": None, "rpd": None,
+        "note": "Not in the public docs for this model, only in the AI Studio dashboard. "
+        "Limits apply per project, RPD resets at midnight Pacific.",
+    },  # fmt: skip
+    "temperature": "Ignored by Gemini 3.6 and later (text-generation page), so it is not sent. "
+    "A seed is sent instead; this is weaker than temperature 0.",
+    "free_vs_paid": "Decided per Google Cloud project (linked billing account), not per key.",
+    "data_use": "On the free tier, content may be used to improve Google products. "
+    "Only synthetic documents are sent.",
+}
 
 
 @dataclass(frozen=True)
@@ -62,3 +83,90 @@ class OllamaProvider:
             data["message"]["content"], data.get("prompt_eval_count", 0),
             data.get("eval_count", 0), seconds, data.get("done_reason"),
         )  # fmt: skip
+
+
+class RateLimited(RuntimeError):
+    """Still limited after all waits. The caller stops; nothing already saved is lost."""
+
+
+class QuotaExhausted(RuntimeError):
+    """The daily quota is used up. Waiting a few minutes does not help."""
+
+
+class GeminiProvider:
+    price_per_mtok = None  # free tier
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+    def __init__(
+        self,
+        model: str = GEMINI_CONFIG["model"],
+        thinking_level: Literal["low", "medium", "high"] = "low",
+        client: httpx2.Client | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        waits: tuple[float, ...] = (20, 40, 80, 160, 300),
+    ) -> None:
+        key = os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise RuntimeError("GEMINI_API_KEY is not set")
+        self.name = model
+        self.thinking_level = thinking_level
+        self.client = client or httpx2.Client(timeout=120.0)
+        self._sleep = sleep
+        self._waits = waits
+        self._headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+
+    def complete(self, system: str, user: str, schema: dict[str, Any]) -> Completion:
+        body = {
+            "model": self.name,
+            "system_instruction": system,
+            "input": user,
+            "generation_config": {
+                "max_output_tokens": 4096,  # thinking tokens count against this
+                "seed": SEED,
+                "thinking_level": self.thinking_level,
+            },
+            "response_format": {"type": "text", "mime_type": "application/json", "schema": schema},
+            "store": False,  # do not keep the interaction on Google's side
+        }
+        start = time.perf_counter()
+        for attempt in range(len(self._waits) + 1):
+            response = self.client.post(self.url, json=body, headers=self._headers)
+            if response.status_code == 429 or response.status_code >= 500:
+                if response.status_code == 429 and _is_daily_quota(response):
+                    raise QuotaExhausted(_error_message(response))
+                if attempt == len(self._waits):
+                    raise RateLimited(_error_message(response))
+                self._sleep(float(response.headers.get("retry-after", self._waits[attempt])))
+                continue
+            response.raise_for_status()
+            break
+        data = response.json()
+        text = "".join(
+            part["text"]
+            for step in data.get("steps", [])
+            if step.get("type") == "model_output"
+            for part in step.get("content", [])
+            if part.get("type") == "text"
+        )
+        usage = data.get("usage", {})
+        out = usage.get("total_output_tokens", 0) + usage.get("total_thought_tokens", 0)
+        return Completion(
+            text, usage.get("total_input_tokens", 0), out, time.perf_counter() - start,
+            data.get("status"),
+        )  # fmt: skip
+
+
+def _error_message(response: httpx2.Response) -> str:
+    try:
+        err = response.json()["error"]
+        return f"HTTP {response.status_code} {err.get('code')}: {err.get('message')}"
+    except (ValueError, KeyError, TypeError):
+        return f"HTTP {response.status_code}"
+
+
+def _is_daily_quota(response: httpx2.Response) -> bool:
+    try:
+        err = response.json()["error"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    return err.get("code") == "quota_exceeded" or "daily" in str(err.get("message", "")).lower()
