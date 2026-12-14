@@ -22,13 +22,14 @@ class Extraction(BaseModel):
     doc_type: DocType
     issuer: str | None = Field(description="Sender of the invoice as written, or null.")
     amount: str | None = Field(
-        pattern=r"^\d+\.\d{2}$",
+        # [0-9] and not \d: the local runtime fails to parse \d in its grammar
+        pattern=r"^[0-9]+\.[0-9]{2}$",
         description="Amount still to pay, digits with a dot and two decimals, e.g. 1250.00. "
         "Null if the document does not state it.",
     )
     currency: Literal["CHF", "EUR"] | None = Field(description="Currency of the amount, or null.")
     due_date: str | None = Field(
-        pattern=r"^\d{4}-\d{2}-\d{2}$", description="Due date as YYYY-MM-DD, or null."
+        pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$", description="Due date as YYYY-MM-DD, or null."
     )
     topic: Topic | None = Field(description="Only for offer_partner and support, else null.")
     urgency: Urgency | None = Field(description="Only for offer_partner and support, else null.")

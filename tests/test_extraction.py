@@ -90,5 +90,5 @@ def test_lenient_reading_drops_fields_that_do_not_belong_but_keeps_bad_formats_i
 
 def test_amount_pattern_is_part_of_the_schema_sent_to_the_provider() -> None:
     props = response_schema()["properties"]
-    assert props["amount"]["anyOf"][0]["pattern"] == r"^\d+\.\d{2}$"
-    assert props["due_date"]["anyOf"][0]["pattern"] == r"^\d{4}-\d{2}-\d{2}$"
+    assert props["amount"]["anyOf"][0]["pattern"] == r"^[0-9]+\.[0-9]{2}$"
+    assert props["due_date"]["anyOf"][0]["pattern"] == r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
