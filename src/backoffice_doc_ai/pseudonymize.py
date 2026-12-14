@@ -18,16 +18,19 @@ DATE = (
 )
 CITY = r"(?:St\. )?[A-ZÄÖÜ][a-zäöüéèà]+(?:[ -][A-ZÄÖÜ][a-zäöüéèà]+)?"
 STREET_WORD = r"(?:strasse|str\.|weg|gasse|platz|allee|street|road|avenue|rue)"
-# Words that mark a line as a company, not a person (an issuer must stay readable).
+# Words that mark a line as a company, not a person. The issuer of an invoice must stay readable.
+# A company without a legal form and without one of these words would be replaced like a person.
+# The damage is a missing issuer, which the pipeline hands over to a human.
 COMPANY = re.compile(
-    r"\b(AG|GmbH|Ltd|SA|Sàrl|Inc|LLC|Services|Consulting|Software|Logistik|Druck|Print|"
-    r"Technik|Medizintechnik|Reinigung|Kurier|Kurierdienste|Clouds?|Hosting|Labor)\b"
+    r"\b(AG|GmbH|Ltd|Limited|SA|Sàrl|Inc|LLC|KG|Co|Services|Consulting|Software|Logistik|Druck|"
+    r"Print|Technik|Haustechnik|Medizintechnik|Treuhand|Translation|Reinigung|Kurier|"
+    r"Kurierdienste|Cloud|Clouds|Hosting|Labor|Praxis|Apotheke)\b"
 )
 CLOSING = (
     r"(?:Freundliche Gr[üu]sse|Mit freundlichen Gr[üu]ssen|Best regards|Kind regards|"
     r"Regards|Thanks|Thank you|Danke)"
 )
-NAME_WORD = r"(?:[A-ZÄÖÜ]\.|[A-ZÄÖÜ][a-zäöüéè]+)"
+NAME_WORD = r"(?:[A-ZÄÖÜ]\.|[A-ZÄÖÜ][a-zäöüéè]+(?:-[A-ZÄÖÜ][a-zäöüéè]+)?)"
 NAME_LINE = rf"{NAME_WORD}(?: {NAME_WORD}){{0,2}}"
 
 # Order matters: IBAN and AHV before phone, so that their digit groups are not taken as a phone.
@@ -78,14 +81,13 @@ def pseudonymize(text: str) -> tuple[str, Counter[str]]:
     found["birth_date"] += n
     text, n = TITLE_NAME.subn(lambda m: f"{m.group(1)}{m.group(2)}[NAME]", text)
     found["name"] += n
-    text, n = FROM_NAME.subn(lambda m: f"{m.group(1)}[NAME]", text)
-    found["name"] += n
 
-    def sign(match: re.Match[str]) -> str:
+    def person_only(match: re.Match[str]) -> str:
         if COMPANY.search(match.group(2)):
             return match.group(0)
         found["name"] += 1
         return f"{match.group(1)}[NAME]"
 
-    text = SIGNATURE.sub(sign, text)
+    text = FROM_NAME.sub(person_only, text)
+    text = SIGNATURE.sub(person_only, text)
     return text, +found

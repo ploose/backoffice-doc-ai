@@ -45,6 +45,15 @@ def test_person_in_signature_is_replaced() -> None:
     assert clean("Danke\nA. Keller") == "Danke\n[NAME]"
 
 
+def test_company_in_from_line_stays() -> None:
+    text = "Von: Kern Haustechnik AG <billing@example.ch>"
+    assert clean(text) == "Von: Kern Haustechnik AG <[EMAIL]>"
+
+
+def test_double_surname_in_signature() -> None:
+    assert clean("Freundliche Grüsse\nAnna Muster-Keller") == "Freundliche Grüsse\n[NAME]"
+
+
 def test_from_line() -> None:
     assert clean("Von: Anna Muster <a@b.ch>") == "Von: [NAME] <[EMAIL]>"
 
