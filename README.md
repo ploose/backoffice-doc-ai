@@ -1,6 +1,73 @@
 # backoffice-doc-ai
 
-Draft. The sections on results and error analysis follow once the measurements exist.
+A small, fully reproducible study of one back-office task: sorting incoming documents into
+invoice, partner offer, support request and other, reading the fields that matter, and handing
+the document to a person whenever the system is not sure. Every document in this repository is
+invented.
+
+It compares four ways of doing the job on the same data: hand-written rules, a TF-IDF classifier,
+a local language model (`qwen2.5:14b` via Ollama) and a cloud model (`gemini-3.5-flash-lite`,
+free tier). The point is not which model wins. It is what each approach gets wrong, and what a
+person has to look at.
+
+## Results
+
+Two test sets. The **generated** set has 120 documents from a seeded generator (the rules were
+written knowing its templates). The **hard** set has 30 hand-written cases that were held out while
+the baselines were built, with the expectation written down before the first model run
+(`results/expectation_hard.md`). Prompt version v2 for both models, one run each.
+"Strict" counts an invalid model answer as wrong and as a handover; "lenient" in brackets drops
+fields that do not belong to the type instead of rejecting the answer.
+
+**Generated documents (n = 120)**
+
+| | Rules | Qwen 2.5 14B (local) | Gemini 3.5 Flash Lite (cloud) |
+|---|---|---|---|
+| Document type correct | 120 | 116 (strict), 119 (lenient) | 119 |
+| Topic correct, of 65 requests | 65 | 54 (57) | 54 |
+| Urgency correct, of 65 requests | 65 | 61 (64) | 64 |
+| Invoices passed on without a person and fully correct, of 40 | 29 | 17, **15 with the amount check** | 33, **29 with the amount check** |
+| Invoices passed on with a wrong value or type | 0 | 2, **0 with the check** | 0, **0 with the check** |
+| Documents handed to a person, of 120 | 11 | 24 | 7 |
+
+**Hard cases (n = 30)**
+
+| | Rules | TF-IDF | Qwen 2.5 14B (local) | Gemini 3.5 Flash Lite (cloud) |
+|---|---|---|---|---|
+| Document type correct | 21 | 19 | 23 (strict), 26 (lenient) | **28** |
+| Topic correct, of 15 requests | 5 | – | 7 (9) | **11** |
+| Urgency correct, of 15 requests | 6 | – | 7 (8) | **13** |
+| Invoices passed on without a person and fully correct, of 11 | 2 | – | 3 | **6** |
+| Invoices passed on with a wrong value or type | 0 | – | 2 (2 with the check) | 3, **2 with the check** |
+| Documents handed to a person, of 30 | 20 | – | 11 | 5 (6 with the check) |
+
+Six of the hard cases have disputed labels. The counts without them are in
+[Disputed labels](#disputed-labels). The two known gaps of the prompt are in
+[Known limits of prompt v2](#known-limits-of-prompt-v2).
+
+**What the numbers say**
+
+- The rules are perfect on data written for them and drop to 21 of 30 on cases they have not seen.
+  That gap is why the hard set exists.
+- The cloud model is clearly ahead on the hard cases for type, topic and urgency, and it read
+  every amount on the generated documents without a single wrong value. On the hard cases it
+  still passed on two invoices without a person looking: a subtotal read as the amount (h05) and an
+  invoice with a down payment read as `other` (h06).
+- The local model is weaker on topic and urgency, and only a little ahead of the rules on the type
+  of the hard cases. It needed prompt v2 to be usable: with v1, 27 of 120 answers were invalid, with
+  v2 it is 4 (`results/ollama_generated_v1.json`). What it offers is that no document leaves
+  the machine, at no cost per document.
+- The amount check keeps a number only if it appears in the document text. It removed the two
+  silent wrong amounts of the local model on the generated data, and one amount that Gemini
+  invented on the hard cases. On the generated data the price is 2 (local) or 4 (cloud) correct
+  answers, all of them amounts written in words, which now go to a person. It does not catch a number that is in the text but is the
+  wrong one (the first line item, a subtotal). For that, a person has to look.
+- Every run has one pass over 30 or 120 documents, with 11 or 40 invoices. Differences of one or
+  two documents are within what a different run could change. The numbers describe this run of
+  these two models on this day. They are not a ranking of cloud against local models.
+
+Raw answers, prompts and dates are in `results/raw/`. The summaries are in
+`results/ollama_*.json`, `results/gemini_*.json` and `results/grounding_effect_v2*.json`.
 
 ## Synthetic data
 
