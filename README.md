@@ -13,8 +13,8 @@ person has to look at.
 ## Results
 
 Two test sets. The **generated** set has 120 documents from a seeded generator (the rules were
-written knowing its templates). The **hard** set has 30 hand-written cases that were held out while
-the baselines were built, with the expectation written down before the first model run
+written knowing its templates). The **hard** set has 30 hand-written cases that were held out while the baselines were built. An expectation was written down before the baselines ran
+(`results/expectation_hard_set.md`) and another before the first model run
 (`results/expectation_hard.md`). Prompt version v2 for both models, one run each.
 "Strict" counts an invalid model answer as wrong and as a handover; "lenient" in brackets drops
 fields that do not belong to the type instead of rejecting the answer.
@@ -47,6 +47,10 @@ Six of the hard cases have disputed labels. The counts without them are in
 
 **What the numbers say**
 
+- Expectation against outcome (written before the model runs): type 25 to 27 for Gemini, got 28;
+  21 to 24 for Qwen, got 23 strict. Topic and urgency 10 to 12 of 15: Gemini got 11 and 13, Qwen
+  7 and 7, clearly below. At most one wrong amount passed without a person per model: met by
+  Qwen (1), not by Gemini without the amount check (2 wrong amounts, 1 with the check).
 - The rules are perfect on data written for them and drop to 21 of 30 on cases they have not seen.
   That gap is why the hard set exists.
 - The cloud model is clearly ahead on the hard cases for type, topic and urgency, and it read
@@ -68,6 +72,25 @@ Six of the hard cases have disputed labels. The counts without them are in
 
 Raw answers, prompts and dates are in `results/raw/`. The summaries are in
 `results/ollama_*.json`, `results/gemini_*.json` and `results/grounding_effect_v2*.json`.
+
+## Run it
+
+Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
+```
+uv sync
+uv run pytest
+uv run python scripts/generate_data.py
+uv run python scripts/run_baseline.py
+uv run python scripts/run_baseline_hard.py
+uv run python scripts/run_llm.py --provider ollama --data generated
+uv run python scripts/run_llm.py --provider gemini --data generated --min-interval 6
+uv run python scripts/compare_grounding.py
+```
+
+The Gemini run needs `GEMINI_API_KEY` in a `.env` file (see `.env.example`); the Ollama run needs a
+running Ollama with `qwen2.5:14b` pulled. The saved raw answers in `results/raw/` can be scored
+again without calling a model: `scripts/run_llm.py --provider ollama --score-only <file>`.
 
 ## Synthetic data
 
