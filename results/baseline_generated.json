@@ -1,0 +1,100 @@
+{
+  "data": "data/generated.jsonl",
+  "rules": {
+    "n": 120,
+    "type": {
+      "invoice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "n": 40
+      },
+      "offer_partner": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "n": 30
+      },
+      "support": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "n": 35
+      },
+      "other": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "n": 15
+      }
+    },
+    "invoice_fields": {
+      "issuer": {
+        "correct": 40,
+        "n": 40
+      },
+      "amount": {
+        "correct": 36,
+        "n": 40
+      },
+      "currency": {
+        "correct": 40,
+        "n": 40
+      },
+      "due_date": {
+        "correct": 40,
+        "n": 40
+      }
+    },
+    "topic": {
+      "correct": 65,
+      "n": 65
+    },
+    "urgency": {
+      "correct": 65,
+      "n": 65
+    },
+    "urgency_confusion": {},
+    "invoice_auto": {
+      "invoices": 40,
+      "processed_automatically": 29,
+      "fully_correct": 29,
+      "wrong_amount_passed_through": 0,
+      "gold_has_gap": 7,
+      "gap_handed_over": 7
+    },
+    "handover": {
+      "handed_over": 11,
+      "n": 120
+    }
+  },
+  "tfidf_logreg": {
+    "note": "document type only, 5-fold cross-validation on the same documents",
+    "type": {
+      "invoice": {
+        "precision": 0.8695652173913043,
+        "recall": 1.0,
+        "f1": 0.9302325581395349,
+        "n": 40
+      },
+      "offer_partner": {
+        "precision": 0.8636363636363636,
+        "recall": 0.6333333333333333,
+        "f1": 0.7307692307692307,
+        "n": 30
+      },
+      "support": {
+        "precision": 0.6808510638297872,
+        "recall": 0.9142857142857143,
+        "f1": 0.7804878048780488,
+        "n": 35
+      },
+      "other": {
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "n": 15
+      }
+    }
+  }
+}
