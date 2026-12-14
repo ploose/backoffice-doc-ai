@@ -85,3 +85,24 @@ def evaluate(docs: list[Document], preds: list[Prediction]) -> dict[str, Any]:
     }
     result["handover"] = {"handed_over": sum(p.handover for p in preds), "n": len(preds)}
     return result
+
+
+def invoice_outcomes(
+    docs: list[Document], preds: list[Prediction], fields: list[str]
+) -> dict[str, int]:
+    """Every gold invoice ends up in exactly one bucket.
+
+    handover: a person looks at it, whatever else is true. correct: no handover and all the given
+    fields right. wrong_without_handover: no handover and at least one given field wrong.
+    """
+    buckets = {"correct": 0, "handover": 0, "wrong_without_handover": 0}
+    for doc, pred in zip(docs, preds, strict=True):
+        if doc.gold.doc_type != "invoice":
+            continue
+        if pred.handover:
+            buckets["handover"] += 1
+        elif pred.doc_type == "invoice" and all(same(f, doc.gold, pred) for f in fields):
+            buckets["correct"] += 1
+        else:
+            buckets["wrong_without_handover"] += 1
+    return buckets

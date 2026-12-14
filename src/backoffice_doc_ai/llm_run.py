@@ -14,6 +14,7 @@ from typing import Any
 
 from .evaluate import evaluate
 from .extraction import parse_lenient, parse_response, response_schema
+from .grounding import ground
 from .prompt import PROMPT_VERSION, SYSTEM_PROMPT, user_message
 from .providers import Provider, QuotaExhausted, RateLimited
 from .rules import Prediction
@@ -86,25 +87,35 @@ def run(
     return RunResult(count, skipped, None)
 
 
-def summarize(docs: list[Document], raw_path: Path) -> dict[str, Any]:
-    """Score the saved answers. An unusable answer counts as wrong and goes to a human."""
+def predictions(
+    scored: list[Document], records: dict[str, dict[str, Any]], grounded: bool, lenient: bool
+) -> tuple[list[Prediction], int]:
+    """One prediction per document, from the saved raw answers. Also counts repaired answers."""
+    preds: list[Prediction] = []
+    repaired_count = 0
+    for d in scored:
+        raw = records[d.gold.id]["raw"]
+        if lenient:
+            extraction, repaired = parse_lenient(raw)
+            repaired_count += repaired
+        else:
+            extraction, _ = parse_response(raw)
+        pred = extraction.to_prediction() if extraction else Prediction("invalid", handover=True)
+        preds.append(ground(pred, d.text) if grounded else pred)
+    return preds, repaired_count
+
+
+def summarize(docs: list[Document], raw_path: Path, grounded: bool = False) -> dict[str, Any]:
+    """Score the saved answers. An unusable answer counts as wrong and goes to a human.
+
+    With grounded=True, amount and currency that the document text does not contain are dropped
+    and the document goes to a human (see grounding.py).
+    """
     header, records = read_raw(raw_path)
     scored = [d for d in docs if d.gold.id in records]
-    preds: list[Prediction] = []
-    for d in scored:
-        extraction, _ = parse_response(records[d.gold.id]["raw"])
-        preds.append(
-            extraction.to_prediction() if extraction else Prediction("invalid", handover=True)
-        )
+    preds, _ = predictions(scored, records, grounded, lenient=False)
     result = evaluate(scored, preds)
-    lenient_preds: list[Prediction] = []
-    rescued = 0
-    for d in scored:
-        extraction, repaired = parse_lenient(records[d.gold.id]["raw"])
-        rescued += repaired
-        lenient_preds.append(
-            extraction.to_prediction() if extraction else Prediction("invalid", handover=True)
-        )
+    lenient_preds, rescued = predictions(scored, records, grounded, lenient=True)
     result["lenient"] = {
         "note": "same answers, but fields that do not belong to the type are dropped instead of "
         "rejecting the whole answer",
@@ -115,6 +126,7 @@ def summarize(docs: list[Document], raw_path: Path) -> dict[str, Any]:
     seconds = sorted(r["seconds"] for r in recs)
     result["llm"] = {
         "model": header["model"], "prompt_version": header["prompt_version"],
+        "grounding_check": grounded,
         "run_date": header["run_date"], "documents_answered": len(recs),
         "documents_total": len(docs),
         "invalid_answers": dict(Counter(r["error"] for r in recs if r["error"])),
