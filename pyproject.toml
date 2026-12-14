@@ -5,7 +5,7 @@ description = "Classification and field extraction for backoffice documents, wit
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["pydantic>=2"]
 
 [dependency-groups]
 dev = ["pytest", "ruff", "mypy"]
@@ -25,7 +25,7 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.mypy]
 strict = true
-files = ["src"]
+files = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
