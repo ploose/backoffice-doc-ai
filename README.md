@@ -120,20 +120,35 @@ they are and counted as errors where the rules differ.
 
 | | Cloud | Local |
 |---|---|---|
-| Model | `gemini-3.8-flash`, read from Google's docs on 2026-12-14 | `qwen2.5:14b` via Ollama, default quantisation (Q4_K_M), RTX 5080 with 16 GB |
+| Model | `gemini-3.5-flash-lite`, checked 2026-12-14 | `qwen2.5:14b` via Ollama, default quantisation (Q4_K_M), RTX 5080 with 16 GB |
 | Cost | 0, free tier | 0 per document, own hardware |
-| Reproducibility | Temperature is ignored by Gemini 3.6 and later, so it is not sent. A seed is sent. This is weaker than temperature 0. | Temperature 0, seed 42 |
-| Free tier limits | Not published for this model, only visible in the AI Studio dashboard. Requests that hit a limit are retried with waits; a used-up daily quota stops the run and keeps every saved answer. | none |
+| Settings | temperature 0, seed 42, thinking level `low` | temperature 0, seed 42 |
+| Limits | 15 RPM, 250K TPM, 500 RPD, read from the AI Studio dashboard on 2026-12-14 (the public docs do not list them). The run waited 6 s between requests. | none |
+
+Rate limit responses are retried with waits of 20 to 300 s. A used-up daily quota stops the run at
+once, and every answer saved so far is kept.
+
+For `gemini-3.5-flash-lite`, `temperature: 0` was accepted without an error (one probe request on
+2026-12-14). Whether it changes the output was not tested. Google's docs say that Gemini 3.6 and later
+ignore `temperature`, `top_p` and `top_k`, and that a value may cause an error in a future release.
+That statement is about other models, but it is a reason to treat temperature 0 as a setting that can
+stop working, and to keep the seed.
+
+`gemini-3.8-flash` was not used: the same dashboard shows 5 RPM and 20 RPD for it, too few for 120
+documents.
 
 The cloud column is a snapshot of one model on one day, from a different model family than the
-local one. Model names, free-tier terms and limits change, and the docs themselves disagree on
-whether this model is the current or the previous generation of Flash. The numbers say how this
-model behaved in this run. They do not rank cloud against local models in general.
+local one. Model names, free-tier terms and limits change. The numbers say how this model behaved in
+this run. They do not rank cloud against local models in general.
 
 On the free tier, Google may use the content that is sent to improve its products. Only the
 synthetic documents of this repository are sent. Real documents must not be used with this setup.
 Whether a project is on the free tier is decided by the Google Cloud project (a linked billing
-account makes it paid), not by the key.
+account makes it paid), not by the key. This project has no billing account, so a request cannot be
+charged.
 
-Prompt version `v1` is in `src/backoffice_doc_ai/prompt.py`. Every raw answer is kept in
-`results/raw/`, with the prompt, the schema, the model name and the date in the first line of each file.
+Prompt versions are in `src/backoffice_doc_ai/prompt.py`. `v2` differs from `v1` in one added
+prompt sentence (no placeholders or explanations in a field) and in patterns for `amount` and
+`due_date` in the response schema. The `v1` results are kept as the before state. Every raw answer
+is kept in `results/raw/`, with the prompt, the schema, the model name and the date in the first
+line of each file.
