@@ -1,4 +1,4 @@
-{"id": "h14", "language": "en", "doc_type": "support", "topic": "prescription", "urgency": "normal"}
+{"id": "h14", "language": "en", "doc_type": "support", "topic": "prescription", "urgency": "low"}
 ---
 FYI, can you check this one? Thanks, Nora
 

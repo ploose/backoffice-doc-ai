@@ -29,7 +29,7 @@ system should hand over to a human.
   `billing`, `technical_issue`, `partnership`, `other`
 - `urgency` (offer_partner and support only):
   - `high`: a deadline within a few days, a payment reminder, an outage, or an acute medical consequence
-  - `low`: purely informational, no deadline, no action needed soon
+  - `low`: purely informational, or the sender says explicitly that it is not urgent
   - `normal`: everything else
 
 When two topics appear in one mail, label the one the sender asks to have handled first.
@@ -48,3 +48,18 @@ If it is truly unclear, pick the first one named and keep the case anyway.
 9. Near-empty or signature-only mails
 
 Use invented names, companies and numbers only. No real people, no real customers.
+
+## Changes after the first review
+
+These cases were first run through the baselines on 2026-12-14 and their errors were read
+afterwards. One change was made after that review, so it is listed here:
+
+- Definition of `low` made precise: "purely informational, no deadline, no action needed soon" became
+  "purely informational, or the sender says explicitly that it is not urgent". The generator
+  already labelled "no hurry" mails as `low`, while the old definition said otherwise, so the
+  definition and the generated labels were inconsistent.
+- Label of h14 (case_14, urgency) changed from `normal` to `low` to follow the new definition.
+  The sender writes "No hurry".
+
+No other label was changed. Four labels are disputed on purpose and left as they are:
+h12, h15, h27 and h28 (see the main README).
