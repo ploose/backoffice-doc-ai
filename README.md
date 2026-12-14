@@ -115,3 +115,25 @@ they are and counted as errors where the rules differ.
 - h27: "please call me back" with no content is `support`. Nothing in the text points to support.
 - h28: an address change that says "for information only" and also "please use it from now on" is
   `support`. The generator would call this `other`.
+
+## Models and cost
+
+| | Cloud | Local |
+|---|---|---|
+| Model | `gemini-3.8-flash`, read from Google's docs on 2026-12-14 | `qwen2.5:14b` via Ollama, default quantisation (Q4_K_M), RTX 5080 with 16 GB |
+| Cost | 0, free tier | 0 per document, own hardware |
+| Reproducibility | Temperature is ignored by Gemini 3.6 and later, so it is not sent. A seed is sent. This is weaker than temperature 0. | Temperature 0, seed 42 |
+| Free tier limits | Not published for this model, only visible in the AI Studio dashboard. Requests that hit a limit are retried with waits; a used-up daily quota stops the run and keeps every saved answer. | none |
+
+The cloud column is a snapshot of one model on one day, from a different model family than the
+local one. Model names, free-tier terms and limits change, and the docs themselves disagree on
+whether this model is the current or the previous generation of Flash. The numbers say how this
+model behaved in this run. They do not rank cloud against local models in general.
+
+On the free tier, Google may use the content that is sent to improve its products. Only the
+synthetic documents of this repository are sent. Real documents must not be used with this setup.
+Whether a project is on the free tier is decided by the Google Cloud project (a linked billing
+account makes it paid), not by the key.
+
+Prompt version `v1` is in `src/backoffice_doc_ai/prompt.py`. Every raw answer is kept in
+`results/raw/`, with the prompt, the schema, the model name and the date in the first line of each file.
