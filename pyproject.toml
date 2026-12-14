@@ -5,7 +5,10 @@ description = "Classification and field extraction for backoffice documents, wit
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2"]
+dependencies = [
+    "pydantic>=2",
+    "scikit-learn>=1.10.0",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff", "mypy"]
@@ -29,3 +32,7 @@ files = ["src", "tests", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*"]
+ignore_missing_imports = true
