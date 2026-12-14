@@ -1,0 +1,136 @@
+{
+  "data": "data/generated.jsonl",
+  "prompt_version": "v2",
+  "models": {
+    "qwen2.5:14b (local)": {
+      "documents": 120,
+      "without_check": {
+        "amount_and_currency": {
+          "correct": 17,
+          "handover": 21,
+          "wrong_without_handover": 2
+        },
+        "all_four_fields": {
+          "correct": 17,
+          "handover": 21,
+          "wrong_without_handover": 2
+        }
+      },
+      "with_check": {
+        "amount_and_currency": {
+          "correct": 15,
+          "handover": 25,
+          "wrong_without_handover": 0
+        },
+        "all_four_fields": {
+          "correct": 15,
+          "handover": 25,
+          "wrong_without_handover": 0
+        }
+      },
+      "changed_by_the_check": [
+        {
+          "id": "g040",
+          "gold_amount": "1441.00",
+          "model_amount": "1441.00",
+          "kept_amount": null,
+          "model_currency": "EUR",
+          "kept_currency": "EUR"
+        },
+        {
+          "id": "g052",
+          "gold_amount": "2500.00",
+          "model_amount": "2500.00",
+          "kept_amount": null,
+          "model_currency": "CHF",
+          "kept_currency": "CHF"
+        },
+        {
+          "id": "g072",
+          "gold_amount": "7323.50",
+          "model_amount": null,
+          "kept_amount": null,
+          "model_currency": "CHF",
+          "kept_currency": null
+        },
+        {
+          "id": "g081",
+          "gold_amount": null,
+          "model_amount": "5731.05",
+          "kept_amount": null,
+          "model_currency": "CHF",
+          "kept_currency": null
+        },
+        {
+          "id": "g092",
+          "gold_amount": "2573.00",
+          "model_amount": "2507.00",
+          "kept_amount": null,
+          "model_currency": "EUR",
+          "kept_currency": "EUR"
+        }
+      ]
+    },
+    "gemini-3.5-flash-lite (cloud)": {
+      "documents": 120,
+      "without_check": {
+        "amount_and_currency": {
+          "correct": 33,
+          "handover": 7,
+          "wrong_without_handover": 0
+        },
+        "all_four_fields": {
+          "correct": 33,
+          "handover": 7,
+          "wrong_without_handover": 0
+        }
+      },
+      "with_check": {
+        "amount_and_currency": {
+          "correct": 29,
+          "handover": 11,
+          "wrong_without_handover": 0
+        },
+        "all_four_fields": {
+          "correct": 29,
+          "handover": 11,
+          "wrong_without_handover": 0
+        }
+      },
+      "changed_by_the_check": [
+        {
+          "id": "g029",
+          "gold_amount": "5527.00",
+          "model_amount": "5527.00",
+          "kept_amount": null,
+          "model_currency": "CHF",
+          "kept_currency": "CHF"
+        },
+        {
+          "id": "g040",
+          "gold_amount": "1441.00",
+          "model_amount": "1441.00",
+          "kept_amount": null,
+          "model_currency": "EUR",
+          "kept_currency": "EUR"
+        },
+        {
+          "id": "g052",
+          "gold_amount": "2500.00",
+          "model_amount": "2500.00",
+          "kept_amount": null,
+          "model_currency": "CHF",
+          "kept_currency": "CHF"
+        },
+        {
+          "id": "g092",
+          "gold_amount": "2573.00",
+          "model_amount": "2573.00",
+          "kept_amount": null,
+          "model_currency": "EUR",
+          "kept_currency": "EUR"
+        }
+      ]
+    }
+  }
+}
