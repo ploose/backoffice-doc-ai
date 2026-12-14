@@ -1,23 +1,31 @@
 """Same saved model answers, scored without and with the grounding check. Calls no model."""
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any
 
 from backoffice_doc_ai.evaluate import invoice_outcomes
 from backoffice_doc_ai.llm_run import predictions, read_raw
-from backoffice_doc_ai.schema import Document
+from backoffice_doc_ai.schema import Document, load_cases
 
 root = Path(__file__).resolve().parent.parent
+parser = argparse.ArgumentParser()
+parser.add_argument("--data", choices=["generated", "hard"], default="generated")
+data = parser.parse_args().data
 raws = {
-    "qwen2.5:14b (local)": root / "results/raw/ollama_qwen2.5-14b_v2_generated.jsonl",
+    "qwen2.5:14b (local)": root / f"results/raw/ollama_qwen2.5-14b_v2_{data}.jsonl",
     "gemini-3.5-flash-lite (cloud)": root
-    / "results/raw/gemini_gemini-3.5-flash-lite_v2_generated.jsonl",
+    / f"results/raw/gemini_gemini-3.5-flash-lite_v2_{data}.jsonl",
 }
-with (root / "data" / "generated.jsonl").open(encoding="utf-8") as f:
-    docs = [Document.model_validate_json(line) for line in f]
+if data == "hard":
+    docs = load_cases(root / "data" / "hard")
+else:
+    with (root / "data" / "generated.jsonl").open(encoding="utf-8") as f:
+        docs = [Document.model_validate_json(line) for line in f]
 
-result: dict[str, Any] = {"data": "data/generated.jsonl", "prompt_version": "v2", "models": {}}
+source = "data/hard" if data == "hard" else "data/generated.jsonl"
+result: dict[str, Any] = {"data": source, "prompt_version": "v2", "models": {}}
 for name, path in raws.items():
     records = read_raw(path)[1]
     scored = [d for d in docs if d.gold.id in records]
@@ -40,7 +48,8 @@ for name, path in raws.items():
     ]  # fmt: skip
     result["models"][name] = entry
 
-out = root / "results" / "grounding_effect_v2.json"
+out = root / "results" / ("grounding_effect_v2.json" if data == "generated"
+                              else "grounding_effect_v2_hard.json")
 out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
                newline="\n")  # fmt: skip
 for name, e in result["models"].items():

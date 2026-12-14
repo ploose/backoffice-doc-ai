@@ -1,4 +1,4 @@
-"""Run a model over the 120 generated documents. The hard cases are deliberately not an option."""
+"""Run a model over the generated documents (default) or, on purpose, over the 30 hard cases."""
 
 import argparse
 import json
@@ -10,11 +10,12 @@ from backoffice_doc_ai.env import load_env_file
 from backoffice_doc_ai.llm_run import make_header, read_raw, run, summarize
 from backoffice_doc_ai.prompt import PROMPT_VERSION
 from backoffice_doc_ai.providers import GEMINI_CONFIG, GeminiProvider, OllamaProvider, Provider
-from backoffice_doc_ai.schema import Document
+from backoffice_doc_ai.schema import Document, load_cases
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser()
 parser.add_argument("--provider", choices=["gemini", "ollama"], required=True)
+parser.add_argument("--data", choices=["generated", "hard"], default="generated")
 parser.add_argument("--limit", type=int, help="only the first N documents (smoke test)")
 parser.add_argument("--min-interval", type=float, default=0.0, help="seconds between requests")
 parser.add_argument("--score-only", type=Path, help="score a saved raw file, call no model")
@@ -23,15 +24,18 @@ parser.add_argument("--temperature", type=float, help="Gemini only; left out if 
 args = parser.parse_args()
 
 load_env_file()
-with (root / "data" / "generated.jsonl").open(encoding="utf-8") as f:
-    docs = [Document.model_validate_json(line) for line in f]
+if args.data == "hard":
+    docs = load_cases(root / "data" / "hard")
+else:
+    with (root / "data" / "generated.jsonl").open(encoding="utf-8") as f:
+        docs = [Document.model_validate_json(line) for line in f]
 chosen = docs[: args.limit] if args.limit else docs
 
 
 def write_summary(raw: Path) -> None:
     summary = summarize(chosen, raw)
     version = read_raw(raw)[0]["prompt_version"]
-    out = root / "results" / f"{args.provider}_generated_{version}.json"
+    out = root / "results" / f"{args.provider}_{args.data}_{version}.json"
     out.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
                    newline="\n")  # fmt: skip
     llm = summary["llm"]
@@ -57,7 +61,7 @@ else:
     cost = {"usd": None, "note": "local hardware, no per-token price"}
 
 name = re.sub(r"[^a-z0-9.]+", "-", provider.name.lower())
-raw = root / "results" / "raw" / f"{args.provider}_{name}_{PROMPT_VERSION}_generated.jsonl"
+raw = root / "results" / "raw" / f"{args.provider}_{name}_{PROMPT_VERSION}_{args.data}.jsonl"
 result = run(provider, chosen, raw, make_header(provider, config, cost), args.min_interval)
 print(f"answered {result.done}, already saved {result.skipped}, stopped: {result.stopped}")
 write_summary(raw)
