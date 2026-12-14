@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from collections.abc import Callable
@@ -12,21 +13,24 @@ import httpx2
 
 SEED = 42
 
-# Read from Google's official Gemini API docs on 2026-12-14 (aistudio.google.com/docs: models,
-# pricing, rate-limits, structured-output, thinking, billing). A snapshot, not a promise.
+# Model and limits as checked on 2026-12-14. Names, terms and limits change; this is a snapshot.
+# Facts about the API come from Google's docs (aistudio.google.com/docs: models, pricing,
+# rate-limits, structured-output, thinking, billing). The limits come from the AI Studio
+# dashboard of the project, read by the project owner on the same day: the docs do not list them.
 GEMINI_CONFIG: dict[str, Any] = {
-    "model": "gemini-3.8-flash",
+    "model": "gemini-3.5-flash-lite",
     "checked_on": "2026-12-14",
-    "model_status": "Stable. The models page also calls it 'previous-generation', its own page "
-    "calls it 'our most intelligent Flash model'; the pages disagree.",
-    "price": "Free of charge for input and output on the free tier (pricing page).",
     "free_tier_limits": {
-        "rpm": None, "tpm": None, "rpd": None,
-        "note": "Not in the public docs for this model, only in the AI Studio dashboard. "
-        "Limits apply per project, RPD resets at midnight Pacific.",
+        "rpm": 15, "tpm": 250_000, "rpd": 500,
+        "source": "AI Studio dashboard, project on the free tier, 2026-12-14",
+        "applies_per": "project; the daily limit resets at midnight Pacific time (docs)",
     },  # fmt: skip
-    "temperature": "Ignored by Gemini 3.6 and later (text-generation page), so it is not sent. "
-    "A seed is sent instead; this is weaker than temperature 0.",
+    "not_used": {
+        "gemini-3.8-flash": "5 RPM and 20 RPD on the same dashboard, too few for 120 documents. "
+        "The docs also contradict themselves on whether it is the current or the previous Flash.",
+    },
+    "price": "Free of charge on the free tier (pricing page). The project has no billing account, "
+    "so a request cannot be charged.",
     "free_vs_paid": "Decided per Google Cloud project (linked billing account), not per key.",
     "data_use": "On the free tier, content may be used to improve Google products. "
     "Only synthetic documents are sent.",
@@ -100,7 +104,8 @@ class GeminiProvider:
     def __init__(
         self,
         model: str = GEMINI_CONFIG["model"],
-        thinking_level: Literal["low", "medium", "high"] = "low",
+        thinking_level: Literal["minimal", "low", "medium", "high"] | None = "low",
+        temperature: float | None = None,
         client: httpx2.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
         waits: tuple[float, ...] = (20, 40, 80, 160, 300),
@@ -110,21 +115,26 @@ class GeminiProvider:
             raise RuntimeError("GEMINI_API_KEY is not set")
         self.name = model
         self.thinking_level = thinking_level
+        self.temperature = temperature
         self.client = client or httpx2.Client(timeout=120.0)
         self._sleep = sleep
         self._waits = waits
         self._headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
 
     def complete(self, system: str, user: str, schema: dict[str, Any]) -> Completion:
+        generation_config: dict[str, Any] = {
+            "max_output_tokens": 4096,  # thinking tokens count against this
+            "seed": SEED,
+        }
+        if self.thinking_level is not None:
+            generation_config["thinking_level"] = self.thinking_level
+        if self.temperature is not None:
+            generation_config["temperature"] = self.temperature
         body = {
             "model": self.name,
             "system_instruction": system,
             "input": user,
-            "generation_config": {
-                "max_output_tokens": 4096,  # thinking tokens count against this
-                "seed": SEED,
-                "thinking_level": self.thinking_level,
-            },
+            "generation_config": generation_config,
             "response_format": {"type": "text", "mime_type": "application/json", "schema": schema},
             "store": False,  # do not keep the interaction on Google's side
         }
@@ -169,4 +179,6 @@ def _is_daily_quota(response: httpx2.Response) -> bool:
         err = response.json()["error"]
     except (ValueError, KeyError, TypeError):
         return False
-    return err.get("code") == "quota_exceeded" or "daily" in str(err.get("message", "")).lower()
+    # the daily quota is named in the error text, e.g. "...PerDay..." or "daily quota"
+    text = json.dumps(err).lower().replace("_", "").replace(" ", "")
+    return err.get("code") == "quota_exceeded" or "perday" in text or "daily" in text

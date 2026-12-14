@@ -1,7 +1,7 @@
 """The prompt. Written from the response schema, the label rules in data/hard/README.md and the
 generated data. Not tuned on the hard cases. Change PROMPT_VERSION with every edit."""
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
 SYSTEM_PROMPT = """\
 You sort incoming mails and documents for the back office of a telemedicine company and read \
@@ -36,6 +36,9 @@ to have handled first.
 - urgency: high if there is a deadline within a few days, a payment reminder, an outage, or an \
 acute medical consequence. low if the message is purely informational or the sender says \
 explicitly that it is not urgent. normal for everything else.
+
+Never write a placeholder or an explanation into a field, for example "unspecified", \
+"unknown", "n/a" or a sentence. A field is either the value or null.
 
 unsure: true if a human should look at the document, for example when the type is unclear, a \
 field is hard to read, or the text is nearly empty. Never guess a value: use null for a field \

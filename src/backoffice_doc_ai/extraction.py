@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 from datetime import date
 from typing import Any, Literal
 
@@ -23,29 +22,23 @@ class Extraction(BaseModel):
     doc_type: DocType
     issuer: str | None = Field(description="Sender of the invoice as written, or null.")
     amount: str | None = Field(
+        pattern=r"^\d+\.\d{2}$",
         description="Amount still to pay, digits with a dot and two decimals, e.g. 1250.00. "
-        "Null if the document does not state it."
+        "Null if the document does not state it.",
     )
     currency: Literal["CHF", "EUR"] | None = Field(description="Currency of the amount, or null.")
-    due_date: str | None = Field(description="Due date as YYYY-MM-DD, or null.")
+    due_date: str | None = Field(
+        pattern=r"^\d{4}-\d{2}-\d{2}$", description="Due date as YYYY-MM-DD, or null."
+    )
     topic: Topic | None = Field(description="Only for offer_partner and support, else null.")
     urgency: Urgency | None = Field(description="Only for offer_partner and support, else null.")
     unsure: bool = Field(description="True if a human should look at this document.")
-
-    @field_validator("amount")
-    @classmethod
-    def amount_format(cls, v: str | None) -> str | None:
-        if v is not None and not re.fullmatch(r"\d+\.\d{2}", v):
-            raise ValueError(f"amount must look like 1250.00, got {v!r}")
-        return v
 
     @field_validator("due_date")
     @classmethod
     def due_date_is_a_real_date(cls, v: str | None) -> str | None:
         if v is not None:
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
-                raise ValueError(f"due_date must look like 2026-03-31, got {v!r}")
-            date.fromisoformat(v)
+            date.fromisoformat(v)  # the pattern checks the shape, this checks 2026-02-30
         return v
 
     @model_validator(mode="after")
@@ -112,3 +105,25 @@ def parse_response(text: str) -> tuple[Extraction | None, str | None]:
         return Extraction.model_validate(data), None
     except ValidationError:
         return None, "schema"
+
+
+def parse_lenient(text: str) -> tuple[Extraction | None, bool]:
+    """Second reading, shown next to the strict one: fields that do not belong to the type are
+    dropped instead of rejecting the answer. A bad amount or date still makes it unusable.
+
+    Returns the extraction and whether it needed that repair.
+    """
+    extraction, error = parse_response(text)
+    if extraction is not None or error == "json":
+        return extraction, False
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        return None, False
+    if data.get("doc_type") != DocType.INVOICE:
+        data.update(issuer=None, amount=None, currency=None, due_date=None)
+    if data.get("doc_type") not in REQUESTS:
+        data.update(topic=None, urgency=None)
+    try:
+        return Extraction.model_validate(data), True
+    except ValidationError:
+        return None, False

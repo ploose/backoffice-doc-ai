@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .evaluate import evaluate
-from .extraction import parse_response, response_schema
+from .extraction import parse_lenient, parse_response, response_schema
 from .prompt import PROMPT_VERSION, SYSTEM_PROMPT, user_message
 from .providers import Provider, QuotaExhausted, RateLimited
 from .rules import Prediction
@@ -97,6 +97,20 @@ def summarize(docs: list[Document], raw_path: Path) -> dict[str, Any]:
             extraction.to_prediction() if extraction else Prediction("invalid", handover=True)
         )
     result = evaluate(scored, preds)
+    lenient_preds: list[Prediction] = []
+    rescued = 0
+    for d in scored:
+        extraction, repaired = parse_lenient(records[d.gold.id]["raw"])
+        rescued += repaired
+        lenient_preds.append(
+            extraction.to_prediction() if extraction else Prediction("invalid", handover=True)
+        )
+    result["lenient"] = {
+        "note": "same answers, but fields that do not belong to the type are dropped instead of "
+        "rejecting the whole answer",
+        "answers_rescued": rescued,
+        "evaluation": evaluate(scored, lenient_preds),
+    }
     recs = [records[d.gold.id] for d in scored]
     seconds = sorted(r["seconds"] for r in recs)
     result["llm"] = {

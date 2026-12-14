@@ -72,3 +72,23 @@ def test_schema_has_no_open_fields() -> None:
     assert set(schema["required"]) == set(schema["properties"])
     assert "$ref" not in json.dumps(schema) and "$defs" not in schema
     assert schema["properties"]["urgency"]["anyOf"][0]["enum"] == ["low", "normal", "high"]
+
+
+def test_lenient_reading_drops_fields_that_do_not_belong_but_keeps_bad_formats_invalid() -> None:
+    from backoffice_doc_ai.extraction import parse_lenient
+
+    stray = json.dumps({**REQUEST, "issuer": "unspecified"})
+    assert parse_response(stray) == (None, "schema")
+    extraction, repaired = parse_lenient(stray)
+    assert repaired and extraction is not None and extraction.issuer is None
+
+    bad_amount = json.dumps({**INVOICE, "amount": "These figures are in CHF"})
+    assert parse_lenient(bad_amount) == (None, False)
+    assert parse_lenient("not json")[0] is None
+    assert parse_lenient(json.dumps(INVOICE))[1] is False
+
+
+def test_amount_pattern_is_part_of_the_schema_sent_to_the_provider() -> None:
+    props = response_schema()["properties"]
+    assert props["amount"]["anyOf"][0]["pattern"] == r"^\d+\.\d{2}$"
+    assert props["due_date"]["anyOf"][0]["pattern"] == r"^\d{4}-\d{2}-\d{2}$"
