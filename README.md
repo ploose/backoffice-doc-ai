@@ -352,3 +352,23 @@ covered, not how much personal data gets through in real mail. Names are found o
 places above. A company without a legal form and without one of the words in the stop list in the
 module would be replaced like a person. The effect is a missing issuer, which the pipeline hands
 over to a person.
+
+## With real documents
+
+Four things I would settle before this touched real mail:
+
+1. **Where the data may go.** Decide this before choosing a model. Run everything locally, or use a
+   cloud model only after pseudonymisation, or use a provider with Swiss data hosting and a
+   processing agreement. Clarify the legal side (roles, professional secrecy, consent) before a
+   single real document is used. The pseudonymisation module here is a starting point and not a
+   guarantee: 8 of the 38 test snippets got through.
+2. **Measure on real labels.** Let the people who know the inbox label a small test set. Work out
+   the error classes again from real mistakes, set the point at which a person looks according to
+   what a mistake costs, and test the two known prompt gaps (a subtotal without a total, a down
+   payment) on real examples.
+3. **Watch it while it runs.** Follow the share of documents handed to a person, check a random
+   sample of the automatically handled ones by hand every week, and look for new formats, senders
+   and languages, and for model or price changes that move the results.
+4. **Keep some decisions with a person.** No payment is released automatically, medical urgency is
+   never decided by the system alone, high amounts always go to a person, and the system writes to
+   no customer. It sorts and reads.
