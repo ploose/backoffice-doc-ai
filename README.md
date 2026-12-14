@@ -197,3 +197,68 @@ prompt sentence (no placeholders or explanations in a field) and in patterns for
 `due_date` in the response schema. The `v1` results are kept as the before state. Every raw answer
 is kept in `results/raw/`, with the prompt, the schema, the model name and the date in the first
 line of each file.
+
+## Regression test
+
+`tests/test_regression.py` replays recorded answers of the local model (`qwen2.5:14b`), so CI
+needs no model and no API key. It has two groups, named separately:
+
+- **40 fixed documents** from the generated data, drawn with seed 42: 10 per type. Of the 10
+  invoices, 3 are plain, 3 have a subtotal and VAT, 2 have a down payment, 1 has the amount in
+  words and 1 has no amount (sorted by text pattern, so the split is rough). The test requires
+  that no wrong amount or currency passes without a handover, with the grounding check on, and that
+  at least 3 of the 10 invoices are read correctly without a handover. The recorded run reads 4.
+- **2 known failures**, g081 and g092. They are not a sample: they were picked because Qwen
+  returned a wrong amount for them without a handover. One test checks that the recorded answers
+  are still wrong without the grounding check, another that the check hands both over.
+
+What it protects: the code of the grounding check and the code that scores the answers. Switching
+the check off in `ground()` turns four tests red (three in `tests/test_grounding.py` and the
+known-failure test). The 40-document sample stays green in that case, because it contains no
+document that fails.
+
+Changing the prompt: the test compares the recorded system prompt, user template and schema with
+the current ones. If they differ, it fails and asks for a new recording with
+`scripts/record_regression.py` (needs Ollama, about a minute). After re-recording, the test fails
+only if the new answers break the two conditions above. It does not judge whether the new prompt
+is better, and it says nothing about other models or about the hard cases.
+
+## Pseudonymisation
+
+`src/backoffice_doc_ai/pseudonymize.py` is a separate module with its own tests and its own
+measurement (`scripts/measure_pii.py`, `results/pseudonymization.json`). It is not part of the
+model runs. Every run in this repository sent the original text of the invented documents to the
+models, with their invented email addresses and phone numbers.
+
+It replaces email addresses, phone numbers, AHV numbers, IBANs, street addresses with a postcode,
+birth dates that follow a keyword ("geboren am", "date of birth") and names in three places: after
+a closing phrase, after a title, and in a From line. Amounts, due dates and the issuer stay,
+because the extraction needs them.
+
+Two measurements:
+
+- On the 120 generated documents, 91 are changed. The frozen rules read the same fields from all
+  120 after the replacement (120 of 120 identical predictions).
+- 38 invented snippets were appended to the generated documents. 30 were removed and 8 were not:
+
+| | removed |
+|---|---|
+| email | 2 of 3 |
+| phone | 7 of 8 |
+| AHV number | 3 of 3 |
+| IBAN | 3 of 4 |
+| birth date | 4 of 6 |
+| address | 3 of 5 |
+| name | 8 of 9 |
+
+Not removed: an email written as "anna dot muster at example dot ch", a phone number spelled out
+in words, an IBAN in lower case, a birth date without a keyword ("Patientin (*03.03.1985)"), "Jahrgang
+1985", a French street address, a street address inside a sentence, and a name inside a sentence
+("Mein Name ist Anna Muster."). A birth date without a keyword stays on purpose: it cannot be told
+apart from a due date, and the due date has to stay readable.
+
+The snippets were written together with the regular expressions, so they show which spellings are
+covered, not how much personal data gets through in real mail. Names are found only in the three
+places above. A company without a legal form and without one of the words in the stop list in the
+module would be replaced like a person. The effect is a missing issuer, which the pipeline hands
+over to a person.
