@@ -51,7 +51,7 @@ class Provider(Protocol):
 
 
 class OllamaProvider:
-    price_per_mtok = None
+    price_per_mtok: tuple[float, float] | None = None
 
     def __init__(
         self,
@@ -94,7 +94,7 @@ class QuotaExhausted(RuntimeError):
 
 
 class GeminiProvider:
-    price_per_mtok = None  # free tier
+    price_per_mtok: tuple[float, float] | None = None  # free tier
     url = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
     def __init__(
