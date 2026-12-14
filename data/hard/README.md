@@ -61,5 +61,13 @@ afterwards. One change was made after that review, so it is listed here:
 - Label of h14 (case_14, urgency) changed from `normal` to `low` to follow the new definition.
   The sender writes "No hurry".
 
+- Systematic pass over all 30 cases for explicit not-urgent statements ("no hurry", "no rush",
+  "eilt nicht", "keine Eile", "bei Gelegenheit" and similar), done without looking at baseline
+  results. Only one more label clearly broke the new definition: h18 (case_18) says "no rush"
+  and was `normal`; it is now `low`. Judged on the text alone, the same way as h14.
+- Left unchanged on purpose: h03 ("Wenn Sie Zeit haben", a soft phrase, not an explicit statement),
+  h01 ("Die Rechnung kann warten" refers to the second topic, the label is about the login) and
+  h02 ("a later week" is about the date of an appointment, not about urgency).
+
 No other label was changed. Four labels are disputed on purpose and left as they are:
 h12, h15, h27 and h28 (see the main README).

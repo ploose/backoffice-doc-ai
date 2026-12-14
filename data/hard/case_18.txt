@@ -1,4 +1,4 @@
-{"id": "h18", "language": "en", "doc_type": "offer_partner", "topic": "partnership", "urgency": "normal"}
+{"id": "h18", "language": "en", "doc_type": "offer_partner", "topic": "partnership", "urgency": "low"}
 ---
 Hi zusammen,
 
