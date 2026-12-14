@@ -1,0 +1,14 @@
+{"id": "h03", "language": "de", "doc_type": "offer_partner", "topic": "partnership", "urgency": "normal"}
+---
+Von: Daniela Bossart <d.bossart@apotheke-seeblick.example>
+Betreff: Lieferzeiten und neue Preisliste
+
+Sehr geehrte Damen und Herren
+
+Gerne möchten wir mit Ihnen die Lieferzeiten für die Rezeptbestellungen besprechen, die in den letzten Wochen mehrfach länger gedauert haben. Bei der Gelegenheit schicken wir Ihnen auch unsere neue Preisliste, die ab 1. April gilt.
+
+Wenn Sie Zeit haben, rufen Sie mich zu den Lieferzeiten kurz an.
+
+Freundliche Grüsse
+Daniela Bossart
+Apotheke Seeblick AG

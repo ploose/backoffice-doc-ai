@@ -1,0 +1,10 @@
+{"id": "h08", "language": "en", "doc_type": "invoice", "issuer": "Northwind Clouds Ltd", "amount": "742.90", "currency": "EUR", "due_date": "2027-01-20"}
+---
+Northwind Clouds Ltd
+Invoice #NW-20418
+
+Managed hosting, December
+Backup storage 2 TB
+
+Totl due: EUR 742.90
+Due: 2027-01-20

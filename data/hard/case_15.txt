@@ -1,0 +1,12 @@
+{"id": "h15", "language": "de", "doc_type": "offer_partner", "topic": "partnership", "urgency": "normal"}
+---
+Gesendet von: Marco Vetsch
+
+Zur Info, kam gerade rein. Was meint ihr?
+
+> Von: events@praxisforum-ostschweiz.example
+> Betreff: Ausstellerplatz Praxisforum 2027
+>
+> Wir laden Sie ein, am 12. Mai 2027 als Aussteller am Praxisforum Ostschweiz teilzunehmen.
+> Standgebühr CHF 650.00, Frist für die Anmeldung 15. Februar 2027.
+> Letztes Jahr: Anmeldeschluss 10. März 2026, Gebühr CHF 590.00.

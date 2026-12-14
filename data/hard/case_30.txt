@@ -1,0 +1,9 @@
+{"id": "h30", "language": "en", "doc_type": "invoice", "issuer": "Lakeside Legal Services AG", "amount": "2480.50", "currency": "CHF", "due_date": null}
+---
+Lakeside Legal Services AG
+Invoice 2026-0319
+
+Consultation regarding data processing agreement, 6.5 hours
+Amount due: CHF 2'480.50
+
+Payable on receipt. Thank you.

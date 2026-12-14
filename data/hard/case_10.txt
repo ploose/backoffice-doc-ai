@@ -1,0 +1,9 @@
+{"id": "h10", "language": "de", "doc_type": "invoice", "issuer": "Alpina Reinigung AG", "amount": null, "currency": "CHF", "due_date": null}
+---
+Alpina Reinigung AG
+Rechnung Nr. 3390 / November 2026
+
+Pos.  Beschreibung                         Menge   Preis CHF
+1     Unterhaltsreinigung Büro 1. OG       12 h      552.00
+2     Fensterreinigung                      1 x      180.00
+3     Entsorgung Sondermüll                  1 x       4

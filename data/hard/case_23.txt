@@ -1,0 +1,8 @@
+{"id": "h23", "language": "en", "doc_type": "support", "topic": "technical_issue", "urgency": "high"}
+---
+Hello,
+
+the video room does not load for any of the three of us. We start with patients at 8 and it is already 7:35. We tried two browsers and restarted the laptops.
+
+Please advise.
+Dr. S. Amrein

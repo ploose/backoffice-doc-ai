@@ -1,0 +1,19 @@
+{"id": "h13", "language": "de", "doc_type": "invoice", "issuer": "Kleiber Druck AG", "amount": "540.00", "currency": "CHF", "due_date": "2026-12-20"}
+---
+---------- Weitergeleitete Nachricht ----------
+Von: Claudia Wenger
+Betreff: WG: Rechnung Druck
+
+Hallo zusammen, bitte bezahlen, Rechnung unten. Danke!
+
+Kleiber Druck AG
+Rechnung Nr. 8812
+Flyer und Visitenkarten
+Total CHF 540.00
+Fällig: 20.12.2026
+
+-----Ursprüngliche Nachricht-----
+Von: buchhaltung@kleiber-druck.example
+Betreff: Zahlungsbestätigung Rechnung 8650
+
+Wir bestätigen den Eingang von CHF 380.00 für Rechnung Nr. 8650 (fällig 31.10.2026). Offener Betrag: CHF 0.00.

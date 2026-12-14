@@ -1,0 +1,12 @@
+{"id": "h20", "language": "de", "doc_type": "offer_partner", "topic": "other", "urgency": "normal"}
+---
+Offerte Nr. O-4471
+Cloud Hosting Schweiz AG
+
+Betreff: Dedizierter Server für Ihre interne Anwendung
+
+Setup einmalig        CHF  400.00
+Monatlich             CHF  289.00
+Total erstes Jahr     CHF 3'868.00
+
+Diese Offerte ist gültig bis 28.02.2027. Bei Interesse melden Sie sich gerne.

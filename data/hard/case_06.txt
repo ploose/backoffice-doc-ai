@@ -1,0 +1,12 @@
+{"id": "h06", "language": "de", "doc_type": "invoice", "issuer": "Hofer Medizintechnik AG", "amount": null, "currency": "CHF", "due_date": null}
+---
+Hofer Medizintechnik AG
+Hauptstrasse 4
+8400 Winterthur
+
+Rechnung Nr. 2207
+
+Lieferung Untersuchungsleuchte Modell DL-30 inkl. Montage
+
+Die Anzahlung von CHF 2'000.00 haben wir erhalten, besten Dank.
+Der Restbetrag wird nach Lieferung in Rechnung gestellt.

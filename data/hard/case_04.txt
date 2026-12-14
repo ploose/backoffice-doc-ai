@@ -1,0 +1,14 @@
+{"id": "h04", "language": "de", "doc_type": "invoice", "issuer": "Swift Kurier GmbH", "amount": null, "currency": "CHF", "due_date": "2026-02-28"}
+---
+Swift Kurier GmbH
+Industriestrasse 12, 9000 St. Gallen
+
+Rechnung Nr. 2026-1187
+Rechnungsdatum: 28.01.2026
+
+Pos. 1  Kurierfahrten Januar (14 Fahrten)     CHF  420.00
+Pos. 2  Wartezeit                               CHF   35.00
+Pos. 3  Express-Zuschlag                        CHF   60.00
+
+Zahlbar bis 28.02.2026
+Bitte Referenznummer auf der Überweisung angeben.

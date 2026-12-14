@@ -1,0 +1,9 @@
+{"id": "h21", "language": "en", "doc_type": "other"}
+---
+Order confirmation
+
+Thank you for your order #77310.
+2 x Pulse oximeter PX-2, 1 x Charging cradle
+Order total: EUR 318.00
+Expected delivery: 3 to 5 working days
+You will receive a separate invoice with the shipment.

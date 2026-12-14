@@ -1,0 +1,8 @@
+{"id": "h28", "language": "de", "doc_type": "support", "topic": "other", "urgency": "low"}
+---
+Guten Tag
+
+Nur zur Information: Ab 1. Mai habe ich eine neue Adresse (Seestrasse 9, 9400 Rorschach). Bitte für künftige Unterlagen übernehmen. Es muss nichts weiter unternommen werden.
+
+Freundliche Grüsse
+H. Stadler

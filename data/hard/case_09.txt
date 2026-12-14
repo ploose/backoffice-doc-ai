@@ -1,0 +1,12 @@
+{"id": "h09", "language": "de", "doc_type": "invoice", "issuer": "Bürowelt Schaefer AG", "amount": "128.50", "currency": "CHF", "due_date": "2027-01-10"}
+---
+Bürowelt Schaefer AG
+Rechnung 7741
+
+Büromaterial Dezember
+Druckerpapier, Toner, Ordner
+
+Rechnungsbtrag: CHF 128,50
+Zahlbar bis 10.01.2027
+
+Besten Dank für Ihren Auftrag.

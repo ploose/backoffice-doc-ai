@@ -1,0 +1,12 @@
+{"id": "h05", "language": "en", "doc_type": "invoice", "issuer": "Brightdesk Software Ltd.", "amount": null, "currency": "CHF", "due_date": "2026-02-14"}
+---
+Brightdesk Software Ltd.
+Invoice 88213
+Invoice date: 15 January 2026
+
+Team licence (10 seats), annual     CHF 1,000.00
+Support add-on                       CHF   200.00
+Subtotal                             CHF 1,200.00
+VAT 7.7%
+
+Payment terms: net 30 days from invoice date.

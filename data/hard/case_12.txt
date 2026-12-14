@@ -1,0 +1,5 @@
+{"id": "h12", "language": "de", "doc_type": "offer_partner", "topic": "partnership", "urgency": "low"}
+---
+Sehr geehrte Damen und Herren
+
+Wir sind ein kleines Labor in St. Gallen und möchten Ihnen eine Zusammenarbeit bei der Auswertung von Hautproben vor

@@ -1,0 +1,11 @@
+{"id": "h02", "language": "en", "doc_type": "support", "topic": "appointment", "urgency": "normal"}
+---
+Subject: two things
+
+Hi,
+
+first, I would like to move my appointment on the 14th of next month to a later week, I will be abroad. Second, the upload of my insurance card keeps failing, it says "file type not supported" although it is a normal JPG.
+
+The appointment is the main thing for me. Thanks!
+
+M. Okafor

@@ -1,0 +1,5 @@
+{"id": "h11", "language": "en", "doc_type": "support", "topic": "technical_issue", "urgency": "high"}
+---
+Dear team,
+
+since this morning the video consultation page shows only a blank white screen for all our doctors and the

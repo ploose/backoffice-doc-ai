@@ -1,0 +1,11 @@
+{"id": "h29", "language": "de", "doc_type": "invoice", "issuer": "Rheinische Kurierdienste GmbH", "amount": "1250.00", "currency": "EUR", "due_date": "2027-02-28"}
+---
+Rheinische Kurierdienste GmbH
+Rechnung 90412 vom 14.02.2027
+
+Fahrten Region Konstanz, Februar
+Nettobetrag          1.050,42 EUR
+USt 19 %               199,58 EUR
+Gesamtbetrag         1.250,00 EUR
+
+Zahlbar bis 28.02.2027 ohne Abzug.

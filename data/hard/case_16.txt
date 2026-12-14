@@ -1,0 +1,11 @@
+{"id": "h16", "language": "de", "doc_type": "invoice", "issuer": "Helvetia Print GmbH", "amount": "1090.00", "currency": "CHF", "due_date": "2026-12-02"}
+---
+Helvetia Print GmbH
+Invoice / Rechnung Nr. 5532
+Datum / Date: 02.11.2026
+
+Poster A2 (20 pcs) / Plakate A2 (20 Stk.)
+Delivery / Lieferung inkl.
+
+Total / Gesamtbetrag: CHF 1'090.00
+Payable within 30 days / zahlbar innert 30 Tagen

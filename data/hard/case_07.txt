@@ -1,0 +1,15 @@
+{"id": "h07", "language": "de", "doc_type": "invoice", "issuer": "Müller Laborbdarf AG", "amount": "3415.20", "currency": "CHF", "due_date": "2026-12-31"}
+---
+Müller Laborbdarf AG
+Postfach 220
+4600 Olten
+
+RECHNUNG 55-3021
+Datum 01.12.2026
+
+Einweghandschuhe Gr. M, 20 Kartons
+Probenröhrchen 5 ml, 500 Stk.
+Desinfektionsmittel 5 l
+
+Totall CHF 3'415.20
+Zahlbar bis 31.12.2026

@@ -1,0 +1,3 @@
+{"id": "h17", "language": "de", "doc_type": "support", "topic": "technical_issue", "urgency": "normal"}
+---
+Hallo, ich kann mein Rezept nicht herunterladen, the PDF button does nothing. Auf dem Handy und am Laptop. Danke für eure Hilfe.

@@ -1,0 +1,12 @@
+{"id": "h01", "language": "de", "doc_type": "support", "topic": "access", "urgency": "normal"}
+---
+Betreff: Rechnung und Login
+
+Guten Tag
+
+Ich habe gestern eine Rechnung von Ihnen bekommen, die ich nicht ganz verstehe (89.00 für eine Beratung, die ich nie gebucht habe?). Ausserdem komme ich seit dem letzten Update nicht mehr in die App, das Passwort wird nicht akzeptiert und der Link zum Zurücksetzen kommt nicht an.
+
+Bitte schauen Sie zuerst beim Login, ohne den kann ich gar nichts nachsehen. Die Rechnung kann warten.
+
+Freundliche Grüsse
+B. Frei
