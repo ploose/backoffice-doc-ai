@@ -57,7 +57,7 @@ def stale_parts(header: dict[str, Any]) -> list[str]:
 
 
 def amount_outcomes(docs: list[Document], raw_path: Path, grounded: bool = True) -> dict[str, int]:
-    """Invoices sorted into correct, handover and wrong without handover, for amount and currency."""
+    """Invoices sorted into correct, handover and wrong-without-handover (amount and currency)."""
     _, records = read_raw(raw_path)
     scored = [d for d in docs if d.gold.id in records]
     preds, _ = predictions(scored, records, grounded, lenient=False)
