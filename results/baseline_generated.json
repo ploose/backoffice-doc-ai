@@ -46,6 +46,12 @@
         "n": 40
       }
     },
+    "amount_split": {
+      "gold_has_amount": 38,
+      "read_correctly": 34,
+      "gold_null_and_null_predicted": 2,
+      "gold_null_but_value_predicted": 0
+    },
     "topic": {
       "correct": 65,
       "n": 65
