@@ -7,6 +7,7 @@ from pathlib import Path
 
 from backoffice_doc_ai.env import load_env_file
 from backoffice_doc_ai.llm_run import make_header, run, summarize
+from backoffice_doc_ai.prompt import PROMPT_VERSION
 from backoffice_doc_ai.providers import GEMINI_CONFIG, GeminiProvider, OllamaProvider, Provider
 from backoffice_doc_ai.schema import Document
 
@@ -31,14 +32,15 @@ else:
 with (root / "data" / "generated.jsonl").open(encoding="utf-8") as f:
     docs = [Document.model_validate_json(line) for line in f]
 name = re.sub(r"[^a-z0-9.]+", "-", provider.name.lower())
-raw = root / "results" / "raw" / f"{args.provider}_{name}_generated.jsonl"
+tag = f"{args.provider}_{name}_{PROMPT_VERSION}"
+raw = root / "results" / "raw" / f"{tag}_generated.jsonl"
 chosen = docs[: args.limit] if args.limit else docs
 header = make_header(provider, config, cost)
 result = run(provider, chosen, raw, header, args.min_interval)
 print(f"answered {result.done}, already saved {result.skipped}, stopped: {result.stopped}")
 
 summary = summarize(chosen, raw)
-out = root / "results" / f"{args.provider}_generated.json"
+out = root / "results" / f"{args.provider}_generated_{PROMPT_VERSION}.json"
 text = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
 out.write_text(text, encoding="utf-8", newline="\n")
 llm = summary["llm"]
