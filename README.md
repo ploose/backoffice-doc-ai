@@ -106,8 +106,10 @@ Nothing else moved. Both relabels followed the error review, see `data/hard/READ
 
 ### Disputed labels
 
-Four hard cases are labelled in a way a reasonable person could disagree with. They are kept as
-they are and counted as errors where the rules differ.
+Six hard cases are marked "label disputed". They are kept as they are and counted as errors
+wherever a prediction differs. No label was changed after the model runs.
+
+Four were marked before any model ran, because a reasonable person could disagree with the label:
 
 - h12: a truncated partnership proposal labelled `low`, although nothing in the visible text says so.
 - h15: a forwarded invitation to exhibit at a trade fair, with a fee and a deadline, is
@@ -115,6 +117,46 @@ they are and counted as errors where the rules differ.
 - h27: "please call me back" with no content is `support`. Nothing in the text points to support.
 - h28: an address change that says "for information only" and also "please use it from now on" is
   `support`. The generator would call this `other`.
+
+Two were added after the model runs, because both models give the same answer and it differs
+from the label. This is a selection made after looking at results, so it is stated here:
+
+- h17: "I cannot download my prescription, the PDF button does nothing" is `technical_issue`. Both
+  models answer `prescription`. The topic list has no rule for whose topic wins when the subject is
+  a prescription and the fault is technical.
+- h20: a quote for a dedicated server is `offer_partner` with topic `other`. Both models answer
+  `partnership`. The topic list has no entry for a quote.
+
+How the counts change when these cases are left out (prompt v2, counted from the raw answers in
+`results/raw/`; type, topic and urgency are not touched by the grounding check):
+
+| | all 30 | without the first four (n = 26) | without all six (n = 24) |
+|---|---|---|---|
+| Qwen, type correct, strict / lenient | 23 / 26 | 22 / 24 | 21 / 22 |
+| Qwen, topic correct, strict / lenient | 7 / 9 of 15 | 6 / 7 of 11 | 6 / 7 of 9 |
+| Qwen, urgency correct, strict / lenient | 7 / 8 of 15 | 7 / 8 of 11 | 6 / 7 of 9 |
+| Gemini, type correct | 28 | 25 | 23 |
+| Gemini, topic correct | 11 of 15 | 9 of 11 | 9 of 9 |
+| Gemini, urgency correct | 13 of 15 | 11 of 11 | 9 of 9 |
+
+The small denominators are the point: with 9 requests left, one case is 11 percentage points.
+Leaving cases out also leaves out hard ones, so the right-hand column is not "the" accuracy.
+
+### Known limits of prompt v2
+
+Two gaps in the prompt were found through the hard cases. Prompt v2 stays as it is, because a
+change made now would no longer be tested on unseen cases.
+
+- h05: an invoice with a subtotal and a VAT rate but no total. Gemini returned the subtotal
+  (1200.00) as the amount. The gold amount is `null`. The prompt covers "subtotal, VAT and total"
+  but not "subtotal without a total". The grounding check does not catch it, because the number
+  is in the text.
+- h06: a document that mentions a down payment of CHF 2'000.00 and says the remainder will be
+  invoiced after delivery. Gemini answered `other` without a handover. The gold label is `invoice`.
+  The prompt defines an invoice as a bill "with an amount to pay", and this text states none.
+
+The grounding check has a third limit, shown by h04 for Qwen: the first line item (420.00) was
+returned as the amount of an invoice with no total. The number is in the text, so the check keeps it.
 
 ## Models and cost
 
