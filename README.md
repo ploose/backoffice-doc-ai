@@ -98,9 +98,11 @@ The invoice amount is reported as "5 of 7 real amounts" because the plain count 
 counts four invoices where the label is null and the rules output null. The two wrong amounts on
 the hard cases are both missing values, not wrong numbers.
 
-Urgency on the hard cases was 5 of 15 before the h14 relabel and is 6 of 15 after it
-(`results/baseline_hard_before_h14.json` and `results/baseline_hard.json`). The rules did not
-change, the label did. Nothing else moved.
+Urgency on the hard cases was 5 of 15 in the first run (`results/baseline_hard_before_h14.json`),
+6 of 15 after the h14 relabel (`results/baseline_hard_after_h14.json`) and is still 6 of 15 after the
+h18 relabel (`results/baseline_hard.json`). The rules did not change, the labels did. The h18
+relabel moved no total, because the rules take that mail for type `other` and give no urgency.
+Nothing else moved. Both relabels followed the error review, see `data/hard/README.md`.
 
 ### Disputed labels
 
